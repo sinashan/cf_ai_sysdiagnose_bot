@@ -1,120 +1,86 @@
 # cf_ai_sysdiagnose_bot
 
-**AI‑powered system diagnostics on the edge**
+**AI‑powered system diagnostics on Cloudflare Workers**
 
-Analyze Linux system logs (vmstat, iostat, dmesg, perf, etc.) using Cloudflare Workers AI to detect performance issues, explain them, and recommend system tuning — all securely, serverlessly, and globally distributed.
+Analyze Linux system performance data (vmstat, iostat) using Cloudflare Workers AI to detect bottlenecks and recommend optimizations.
 
 ---
 
 ## 🧠 Overview
 
-`cf_ai_sysdiagnose_bot` is an intelligent diagnostic agent built on Cloudflare's AI platform.
-It allows developers or system administrators to upload system performance logs and get real‑time, human‑readable explanations of issues like:
+An intelligent diagnostic agent that analyzes system performance logs and provides human‑readable explanations of:
 - High CPU or I/O wait times
-- Memory pressure and cache contention
-- Disk bottlenecks and throughput imbalance
-- Storage device performance analysis
-- Kernel or driver warnings (dmesg)
+- Memory pressure and swap usage  
+- Disk bottlenecks and throughput issues
+- Storage device performance problems
 
-The bot runs entirely on Cloudflare Workers, uses Workers AI (Llama) for log interpretation, and provides instant analysis of system performance data.
+Built on Cloudflare Workers with Workers AI (Llama) for instant, serverless analysis.
 
 ---
 
 ## 🚀 Features
 
-- 📊 **Multi‑log support**: Works with vmstat, iostat, dmesg, perf, and others
-- 🔍 **vmstat analysis**: CPU, memory, swap, and process queue analysis
-- 💾 **iostat analysis**: Storage device performance, I/O throughput, and bottleneck detection
-- 💬 **AI explanations**: Turns low‑level metrics into human‑friendly insights
-- ⚙️ **Tuning suggestions**: Recommends sysctl, I/O scheduler, or kernel parameter changes
-- 🌎 **Edge‑native**: Deployed globally with minimal latency using Cloudflare Workers
+- 📊 **vmstat analysis**: CPU, memory, swap, and process queue diagnostics
+- 💾 **iostat analysis**: Storage device performance and I/O bottleneck detection  
+- 💬 **AI explanations**: Converts technical metrics into actionable insights
+- ⚙️ **Tuning recommendations**: Suggests system optimizations and commands
+- 🌎 **Edge deployment**: Global distribution with Cloudflare Workers
 
 ---
 
 ## 💬 Example Usage
 
-**vmstat Analysis:**
-```bash
-$ vmstat 2 5
-procs -----------memory---------- ---swap-- -----io---- -system-- ------cpu-----
+**Input (vmstat):**
+```
  r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st
- 1  0      0  80000  12000 180000    0    0    10    20  100  200 10  5 80  5  0
+ 1  0      0 26691340 189768 30876444    0    0     0     2    0    0  0  0 100  0  0
 ```
 
-**iostat Analysis:**
-```bash
-$ iostat 1 3
-avg-cpu:  %user   %nice %system %iowait  %steal   %idle
-           0.15    0.00    0.09    15.10    0.00   84.66
-
-Device             tps    kB_read/s    kB_wrtn/s    kB_read    kB_wrtn
-vda               25.19      512.47      1024.41    5803789  353609615
-```
-
-**AI Analysis Output:**
-> 🔴 **High I/O Wait (15.1%)** - Disk bottleneck detected
+**AI Analysis:**
+> ✅ **System Health: EXCELLENT**
 > 
-> Your system is spending significant time waiting for disk operations. The vda device shows high activity (25 TPS, 1MB/s writes).
-> 
-> **Recommendations:**
-> - Check disk utilization with `iostat -x 1`
-> - Consider SSD upgrade or RAID configuration  
-> - Tune I/O scheduler: `echo mq-deadline > /sys/block/vda/queue/scheduler`
+> - CPU is 100% idle (no CPU bottleneck)
+> - 25.5 GB free memory (plenty available)  
+> - No swap usage (0 KB used)
+> - 1 runnable process, 0 blocked processes
+> - Low disk I/O (0/2 blocks/sec)
 
 ---
 
-## 🧩 Supported Tools
+## 🧩 Supported Analysis
 
-| Tool | Description | Triggers |
-|------|-------------|----------|
-| `analyzeVmstat` | Analyzes virtual memory statistics | Text containing "procs", "memory", "r b swpd free" |
-| `analyzeIostat` | Analyzes I/O and CPU statistics | Text containing "avg-cpu", "Device", "tps", "kB_read/s" |
-| `explainMetric` | Explains system performance metrics | Questions about iowait, TPS, load average, etc. |
+| Tool | Input Format | Detects |
+|------|-------------|---------|
+| **vmstat** | `r b swpd free buff cache...` | Memory pressure, CPU load, swap usage |
+| **iostat** | `avg-cpu: %user %iowait...` | Disk bottlenecks, I/O wait, device performance |
+| **metrics** | Questions about system metrics | Explains iowait, load average, TPS, etc. |
 
 ---
 
-## 🧰 Setup Instructions
+## 🧰 Quick Start
 
-### 1️⃣ Prerequisites
+### Prerequisites
 - Node.js ≥ 18
-- Cloudflare Wrangler CLI (`npm install -g wrangler`)
-- Cloudflare account with Workers AI enabled
+- Cloudflare Wrangler CLI
+- Cloudflare account with Workers AI
 
-### 2️⃣ Clone & Install
-
+### Run Locally
 ```bash
-git clone https://github.com/<your‑username>/cf_ai_sysdiagnose_bot.git
+git clone <repo>
 cd cf_ai_sysdiagnose_bot/agents-starter
 npm install
-```
-
-### 3️⃣ Run Locally
-
-```bash
 npm run dev
 ```
 
 Visit http://localhost:5173
 
-### 4️⃣ Deploy
-
+### Deploy
 ```bash
 npm run deploy
 ```
 
 ---
 
-## 🧠 Future Extensions
-
-- Support for `free`, `top`, `htop` output analysis
-- Container resource logs (docker stats, cgroup metrics)
-- Network performance analysis (`ss`, `netstat`)
-- Automatic log‑type detection
-- Heatmap visualization of performance metrics
-- Integration with monitoring systems (Prometheus, Grafana)
-
----
-
 ## 📜 License
 
-MIT License © 2025 Sina Ahmadi
+MIT License © 2025
